@@ -1,78 +1,64 @@
 ﻿namespace AdventOfCode.Y2026.Day03;
 
-using System;
-
 [ProblemName("Foggy Forest")]
 class Solution : Solver {
 
-    public object PartOne(string input) {
+    public object PartOne(string input) => TotalSquareCount(input, SquareCount1);
+
+    public object PartTwo(string input) => TotalSquareCount(input, SquareCount2);
+
+    int TotalSquareCount(string input, SquareCount findSquares) {
         var lines = input.Split('\n');
         var ccol = lines[0].Length;
         var crow = lines.Length;
         var res = 0;
-        for (var irow = 0; irow < crow; irow++) {
-            for (var icol = 0; icol < ccol; icol++) {
-                for (var s = 1; s + icol < ccol && s + irow < crow; s++) {
-                    if (HasSquare1(lines, irow, icol, s)) {
-                        res++;
-                    }
+
+        // go over the possible square sizes and count them at each map position
+        for (var size = 1; size <= ccol; size++) {
+            for (var irow = 0; irow < crow; irow++) {
+                for (var icol = 0; icol < ccol; icol++) {
+                    res += findSquares(lines, irow, icol, size);
                 }
             }
         }
         return res;
     }
 
-    public object PartTwo(string input) {
-        var lines = input.Split('\n');
-        var ccol = lines[0].Length;
-        var crow = lines.Length;
-        var res = 0;
-        for (var irow = 0; irow < crow; irow++) {
-            for (var icol = 0; icol < ccol; icol++) {
-                for (var s = 1; s <= ccol; s++) {
-                    if (HasSquare2(lines, irow, icol, s)) {
-                        res++;
-                    }
-                }
-            }
-        }
-        return res;
-    }
 
-    bool HasSquare1(string[] map, int irow, int icol, int size) {
-        return HasSquare(map, irow, icol, 0, size);
+    delegate int SquareCount(string[] map, int irow, int icol, int size);
+
+    int SquareCount1(string[] map, int irow, int icol, int size) {
+        return HasSquare(map, irow, icol, 0, size) ? 1 : 0;
     }
-    bool HasSquare2(string[] map, int irow, int icol, int size) {
+    int SquareCount2(string[] map, int irow, int icol, int size) {
+        // similar to SquareCount1, but also checks for rotated squares
+        // so that the direction vector has length: drow + dcol == size.
+        var res = 0;
         for (var drow = 0; drow < size; drow++) {
-            var dcol = size - drow;
-            if (HasSquare(map, irow, icol, drow, dcol)) {
-                return true;
+            if (HasSquare(map, irow, icol, drow, size - drow)) {
+                res++;
             }
         }
-        return false;
+        return res;
     }
 
     bool HasSquare(string[] map, int irow, int icol, int drow, int dcol) {
-        var irow0 = irow;
-        var icol0 = icol;
+        // steps over the 4 corners while turning the direction
+        // vector 90 degrees in each step.
         for (var i = 0; i < 4; i++) {
-            if (GetOrDefault(map, irow, icol, '.') != '#') {
+            if (!HasTree(map, irow, icol)) {
                 return false;
             }
-            irow += drow;
-            icol += dcol;
-            (drow, dcol) = (-dcol, drow);
-        }
-        if (irow0 != irow || icol0 != icol) {
-            throw new Exception("coki");
+            (irow, icol) = (irow + drow, icol + dcol);
+            (drow, dcol) = (dcol, -drow);
         }
         return true;
     }
 
-    char GetOrDefault(string[] map, int irow, int icol, char c) {
+    bool HasTree(string[] map, int irow, int icol) {
         if (icol < 0 || icol >= map[0].Length || irow < 0 || irow >= map.Length) {
-            return c;
+            return false;
         }
-        return map[irow][icol];
+        return map[irow][icol] == '#';
     }
 }
