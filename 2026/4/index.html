@@ -279,6 +279,7 @@
             <div id="code-container"><pre class="hljs language-csharp"><code>namespace AdventOfCode.Y2026.Day04;
 
 using System.Linq;
+using System.Reflection.Metadata;
 
 [ProblemName(&quot;Perilous Pier&quot;)]
 class Solution : Solver {
@@ -293,8 +294,8 @@ class Solution : Solver {
             .First(instrCount =&gt; TryInstructions(barcode, instrCount));
 
     bool TryInstructions(string input, int instrCount) {
-        // make a program of icount length using the prefix of the input
-        var prog = input.Substring(0, instrCount).ToArray();
+        // set each instruction to &#039;?&#039; at the beginning
+        var prog = new string(&#039;?&#039;, instrCount).ToArray();
 
         for (var i = 0; i &lt; input.Length; i++) {
             var inputChar = input[i];
