@@ -13,9 +13,9 @@ class Solution : Solver {
     int Solve(string barcode) =>
         Enumerable
             .Range(1, barcode.Length)
-            .First(instrCount => TryInstructions(barcode, instrCount));
+            .First(instrCount => TryProgram(barcode, instrCount));
 
-    bool TryInstructions(string input, int instrCount) {
+    bool TryProgram(string input, int instrCount) {
         // set each instruction to '?' at the beginning
         var prog = new string('?', instrCount).ToArray();
 
