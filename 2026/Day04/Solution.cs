@@ -1,6 +1,7 @@
 namespace AdventOfCode.Y2026.Day04;
 
 using System.Linq;
+using System.Reflection.Metadata;
 
 [ProblemName("Perilous Pier")]
 class Solution : Solver {
@@ -15,8 +16,8 @@ class Solution : Solver {
             .First(instrCount => TryInstructions(barcode, instrCount));
 
     bool TryInstructions(string input, int instrCount) {
-        // make a program of icount length using the prefix of the input
-        var prog = input.Substring(0, instrCount).ToArray();
+        // set each instruction to '?' at the beginning
+        var prog = new string('?', instrCount).ToArray();
 
         for (var i = 0; i < input.Length; i++) {
             var inputChar = input[i];
