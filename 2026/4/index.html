@@ -291,9 +291,9 @@ class Solution : Solver {
     int Solve(string barcode) =&gt;
         Enumerable
             .Range(1, barcode.Length)
-            .First(instrCount =&gt; TryInstructions(barcode, instrCount));
+            .First(instrCount =&gt; TryProgram(barcode, instrCount));
 
-    bool TryInstructions(string input, int instrCount) {
+    bool TryProgram(string input, int instrCount) {
         // set each instruction to &#039;?&#039; at the beginning
         var prog = new string(&#039;?&#039;, instrCount).ToArray();
 
