@@ -2,5 +2,9 @@
     "files.exclude": {
         "bin": true,
         "obj": true
+    },
+    "[csharp]": {
+        "editor.defaultFormatter": "ms-dotnettools.csharp",
+        "editor.formatOnSave": true
     }
 }
