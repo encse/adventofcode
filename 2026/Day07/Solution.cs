@@ -1,5 +1,3 @@
-using System.Collections;
-
 namespace AdventOfCode.Y2026.Day07;
 
 using System;
@@ -8,13 +6,132 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Numerics;
 
-interface Stm { string what { get; } }
-record Between(string what, string a, string b) : Stm;
-record IsFrom(string what, Complex d, string frm) : Stm;
-record IsAt(string what, Complex p) : Stm;
-
 [ProblemName("Lava Flows")]
 class Solution : Solver {
+
+    public object PartOne(string input) => Solve(input, "SHOVEL");
+    public object PartTwo(string input) => Solve(input, "X");
+
+    private string Solve(string input, string v) {
+        // Place variable 'v' in the first column of the matrix
+        // so that its value can be extracted from the first row
+        // after Gauss-Jordan elimination, if uniquely determined.
+        var m = BuildMatrix(input, v);
+
+        var crow = m.GetLength(0);
+        var ccol = m.GetLength(1);
+        var irow = 0;
+        var icol = 0;
+
+        // Perform Gauss-Jordan elimination.
+        // The last column contains the right-hand side of the equations.
+        while (icol < ccol - 1 && irow < crow) {
+            // find row to pivot
+            var found = false;
+            for (var jrow = irow; !found && jrow < crow; jrow++) {
+                if (!IsZero(m[jrow, icol])) {
+                    found = true;
+                    SwapRows(m, irow, jrow);
+                }
+            }
+
+            if (!found) {
+                // we cannot eliminate in this column
+                icol++;
+                continue;
+            }
+
+            MulRow(m, irow, 1 / m[irow, icol]);
+
+            for (var jrow = 0; jrow < crow; jrow++) {
+                if (irow != jrow) {
+                    AddRow(m, jrow, -m[jrow, icol], irow);
+                }
+            }
+
+            irow++;
+            icol++;
+        }
+
+        // Result for 'v' is in first row, last column.
+        return m[0, ccol - 1].Real + "," + m[0, ccol - 1].Imaginary;
+    }
+
+    bool IsZero(Complex z) => z.Magnitude < 1e-10;
+
+    void MulRow(Complex[,] m, int irow, Complex d) {
+        for (var k = 0; k < m.GetLength(1); k++) {
+            m[irow, k] *= d;
+        }
+    }
+    void AddRow(Complex[,] m, int irowDst, Complex d, int irowSrc) {
+        if (IsZero(d)) {
+            return;
+        }
+        for (var icol = 0; icol < m.GetLength(1); icol++) {
+            m[irowDst, icol] += d * m[irowSrc, icol];
+        }
+    }
+    void SwapRows(Complex[,] m, int irow, int jrow) {
+        if (irow == jrow) {
+            return;
+        }
+
+        for (var icol = 0; icol < m.GetLength(1); icol++) {
+            var s = m[jrow, icol];
+            m[jrow, icol] = m[irow, icol];
+            m[irow, icol] = s;
+        }
+    }
+
+    private Complex[,] BuildMatrix(string input, string firstColumn) {
+        var variables = new List<string>() { firstColumn };
+        void addVariable(string v) {
+            if (!variables.Contains(v)) {
+                variables.Add(v);
+            }
+        }
+
+        var lines = input.Split('\n');
+        foreach (var line in lines) {
+            if (TryMatch(line, @"(.*) is between (.*) and (.*)", out var g)) {
+                addVariable(g[1]);
+                addVariable(g[2]);
+                addVariable(g[3]);
+            } else if (TryMatch(line, @"(.*) is (.*),(.*) from (.*)", out g)) {
+                addVariable(g[1]);
+                addVariable(g[4]);
+            } else if (TryMatch(line, @"(.*) is at (.*),(.*)", out g)) {
+                addVariable(g[1]);
+            } else {
+                throw new Exception();
+            }
+        }
+
+        // variables + one extra column for the right side of the equation:
+        var ccol = variables.Count + 1;
+        var crow = lines.Length;
+
+        Complex[,] m = new Complex[crow, ccol];
+        for (var irow = 0; irow < crow; irow++) {
+            var line = lines[irow];
+            if (TryMatch(line, @"(.*) is between (.*) and (.*)", out var g)) {
+                m[irow, variables.IndexOf(g[1])] = 2;
+                m[irow, variables.IndexOf(g[2])] = -1;
+                m[irow, variables.IndexOf(g[3])] = -1;
+            } else if (TryMatch(line, @"(.*) is (.*),(.*) from (.*)", out g)) {
+                m[irow, variables.IndexOf(g[1])] = 1;
+                m[irow, variables.IndexOf(g[4])] = -1;
+                m[irow, variables.Count] = new Complex(double.Parse(g[2]), double.Parse(g[3]));
+            } else if (TryMatch(line, @"(.*) is at (.*),(.*)", out g)) {
+                m[irow, variables.IndexOf(g[1])] = 1;
+                m[irow, variables.Count] = new Complex(double.Parse(g[2]), double.Parse(g[3]));
+            } else {
+                throw new Exception();
+            }
+        }
+        return m;
+    }
 
     private bool TryMatch(string line, string pattern, out string[] g) {
         var match = Regex.Match(line, pattern);
@@ -22,122 +139,4 @@ class Solution : Solver {
         return match.Success;
     }
 
-    public object PartOne(string input) => Solve(input, "SHOVEL");
-    public object PartTwo(string input) => Solve(input, "X");
-
-    private string Solve(string input, string v) {
-        var statements = Parse(input).OrderBy(x => x.what == v ? 0 : 1).ToArray();
-        var variableSet = new HashSet<string>();
-
-        foreach (var stm in statements) {
-            switch (stm) {
-                case Between(var what, var a, var b):
-                    variableSet.Add(what);
-                    variableSet.Add(a);
-                    variableSet.Add(b);
-                    break;
-                case IsFrom(var what, var d, var frm):
-                    variableSet.Add(what);
-                    variableSet.Add(frm);
-                    break;
-                case IsAt(var what, var p):
-                    variableSet.Add(what);
-                    break;
-                default:
-                    throw new Exception();
-            }
-        }
-        var left = statements.Select(x => x.what).ToArray();
-        var variables = variableSet.ToArray();
-
-        var ccol = variables.Length + 1;
-        var crow = statements.Length;
-        Complex[,] m = new Complex[crow, ccol];
-        {
-            for (var irow = 0; irow < crow; irow++) {
-                var stm = statements[irow];
-                switch (stm) {
-                    case Between(var what, var a, var b):
-                        m[irow, variables.IndexOf(what)] = 2;
-                        m[irow, variables.IndexOf(a)] = -1;
-                        m[irow, variables.IndexOf(b)] = -1;
-                        break;
-                    case IsFrom(var what, var d, var frm):
-                        m[irow, variables.IndexOf(what)] = 1;
-                        m[irow, variables.IndexOf(frm)] = -1;
-                        m[irow, variables.Length] = d;
-                        break;
-                    case IsAt(var what, var p):
-                        m[irow, variables.IndexOf(what)] = 1;
-                        m[irow, variables.Length] = p;
-                        break;
-                    default:
-                        throw new Exception();
-                }
-            }
-        }
-
-        {
-            var irow = 0;
-            var icol = 0;
-
-            while (icol < ccol && irow < crow) {
-                for (var jrow = irow; jrow < crow; jrow++) {
-                    if (m[jrow, icol] != 0 && irow != jrow) {
-                        for (var k = 0; k < ccol; k++) {
-                            var s = m[jrow, k];
-                            m[jrow, k] = m[irow, k];
-                            m[irow, k] = s;
-                        }
-                        break;
-                    }
-                }
-
-                if (m[irow, icol] == 0) {
-                    icol++;
-                    continue;
-                }
-
-                var pivot = m[irow, icol];
-                for (var k = 0; k < ccol; k++) {
-                    m[irow, k] /= pivot;
-                }
-
-                for (var jrow = 0; jrow < crow; jrow++) {
-                    if (irow != jrow && m[jrow, icol] != 0) {
-                        var d = m[jrow, icol];
-                        for (var k = 0; k < ccol; k++) {
-                            m[jrow, k] -= d * m[irow, k];
-                        }
-                    }
-                }
-                irow++;
-                icol++;
-            }
-        }
-
-        return m[0, ccol - 1].Real + "," + m[0, ccol - 1].Imaginary;
-    }
-    private List<Stm> Parse(string input) {
-        List<Stm> res = new List<Stm>(); ;
-        foreach (var line in input.Split('\n')) {
-            if (TryMatch(line, @"(.*) is between (.*) and (.*)", out var g)) {
-                res.Add(new Between(g[1], g[2], g[3]));
-
-            } else if (TryMatch(line, @"(.*) is (.*),(.*) from (.*)", out g)) {
-                var d = new Complex(double.Parse(g[2]), double.Parse(g[3]));
-                if (g[4] == "X") {
-                    res.Add(new IsFrom(g[4], -d, g[1]));
-                } else {
-                    res.Add(new IsFrom(g[1], d, g[4]));
-                }
-            } else if (TryMatch(line, @"(.*) is at (.*),(.*)", out g)) {
-                var p = new Complex(double.Parse(g[2]), double.Parse(g[3]));
-                res.Add(new IsAt(g[1], p));
-            } else {
-                throw new Exception();
-            }
-        }
-        return res;
-    }
 }
