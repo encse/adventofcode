@@ -24,7 +24,7 @@ class Solution : Solver {
             return seed[(int)pos - 1];
         }
 
-        // the password grows like this:
+        // The password grows like this:
         // abcd                 // seed
         // 0123                 // indices in the original seed
         // 0,                   // round 1 uses just the character at index 0
@@ -49,16 +49,14 @@ class Solution : Solver {
         // But round is an integer:
         round = Math.Ceiling(round);
 
-        var roundEndIndex = (1 + round) / 2 * round + seed.Length + 1;
+        var nextRoundStart = (1 + round) / 2 * round + seed.Length + 1;
         // a round is exactly 'round' charactes long, so:
-        var roundStartIndex = roundEndIndex - round;
+        var roundStart = nextRoundStart - round;
 
         // and we get
-        var indexWithinRound = pos - roundStartIndex;
+        var indexWithinRound = pos - roundStart;
 
-        // Each round consists of characters from preceeding parts of the 
-        // password.
-
+        // Let's look at the figure again:
         // abcd                 // seed
         // 0123                 // 
         // 0,                   // round 1
@@ -66,15 +64,16 @@ class Solution : Solver {
         // 4, 3, 2              // round 3
         // 6, 5, 4, 3           // round 4
         // 8 ...                // etc
-        // ^ The first column grows by two
+        // ^ The first column grows by two.
         var firstCharacterComesFrom = (round - 1) * 2;
 
-        // And the round is just decreesing from here, so we get.
-        var pos2 = firstCharacterComesFrom - indexWithinRound + 1;
-        // Therefore:
-        return GetChar(seed, (long)pos2);
+        // And the round is just decreesing from here, so we get:
+        var smallerPos = firstCharacterComesFrom - indexWithinRound + 1;
+        // Just dont ask me about the +1...
 
-        // Just dont ask be about the +1...
+        // Therefore:
+        return GetChar(seed, (long)smallerPos);
+
     }
     (string seed, long start, int length) Parse(string input) {
         var lines = input.Split('\n');
