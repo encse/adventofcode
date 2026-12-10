@@ -282,48 +282,38 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using System.Text.RegularExpressions;
-using System.Text;
 using System.Numerics;
 
 [ProblemName(&quot;Icy Expanse&quot;)]
 class Solution : Solver {
+    static Complex[] dirs = [1, -1, Complex.ImaginaryOne, -Complex.ImaginaryOne];
 
-    public object PartOne(string input) {
+    public object PartOne(string input) =&gt; Solve(input, SolveBlock1);
+    public object PartTwo(string input) =&gt; Solve(input, SolveBlock2);
+
+    public long Solve(string input, Func&lt;string, long&gt; solveBlock) {
         var blocks = input.Split(&quot;\n\n&quot;);
-
         var res = 1L;
         foreach (var block in blocks) {
-            res *= Solve1(block);
+            res *= solveBlock(block);
         }
         return res;
     }
 
-
-    public object PartTwo(string input) {
-        var blocks = input.Split(&quot;\n\n&quot;);
-
-        var res = 1L;
-        foreach (var block in blocks) {
-            res *= Solve2(block);
-            Console.WriteLine(res);
-        }
-        return res;
-    }
-
-    long Solve1(string input) {
+    long SolveBlock1(string input) {
         var map = Parse(input);
-        var robots = map.Keys.Where(k =&gt; map[k] == &#039;@&#039;);
-        var res = 0L;
-        foreach (var robot in robots) {
-            res += SolveRobot(map, robot);
-        }
-        return res;
+        var areaDistances = AreaDistances(map);
+        var robots = Robots(map);
+
+        return robots.Zip(areaDistances, (robot, distances) =&gt; distances[robot]).Sum();
     }
 
-    long Solve2(string input) {
+    long SolveBlock2(string input) {
+        // A* algorithm 
+
         var map = Parse(input);
-        var robots = map.Keys.Where(k =&gt; map[k] == &#039;@&#039;).ToArray();
+        var robots = Robots(map);
+        var areaDistances = AreaDistances(map);
 
         var q = new PriorityQueue&lt;(Complex[], int), long&gt;();
         var seen = new HashSet&lt;string&gt;();
@@ -331,13 +321,15 @@ class Solution : Solver {
         string key(Complex[] robots) {
             return string.Join(&quot;&quot;, robots.Select(r =&gt; r.Real + &quot;,&quot; + r.Imaginary + &quot;;&quot;));
         }
-        q.Enqueue((robots, 0), H(map, robots));
+
+        long h(Complex[] robots) {
+            return robots.Zip(areaDistances, (robot, distances) =&gt; distances[robot]).Max();
+        }
+
+        q.Enqueue((robots, 0), h(robots));
         while (q.Count &gt; 0) {
             var (positions, dist) = q.Dequeue();
 
-            // if (dist &gt; 1000) {
-            //     return -1;
-            // }
             var k = key(positions);
             if (seen.Contains(k)) {
                 continue;
@@ -352,44 +344,51 @@ class Solution : Solver {
                 var newPositions = positions.Select(pos =&gt;
                     map.GetValueOrDefault(pos + dir, &#039;#&#039;) != &#039;#&#039; ? pos + dir : pos
                 ).ToArray();
-                q.Enqueue((newPositions, dist + 1), dist + 1 + H(map, newPositions));
+
+                if (!seen.Contains(key(newPositions))) {
+                    q.Enqueue((newPositions, dist + 1), dist + 1 + h(newPositions));
+                }
             }
         }
         throw new Exception();
-
+    }
+    Complex[] Robots(Dictionary&lt;Complex, char&gt; map) {
+        return GetAll(map, &#039;@&#039;);
     }
 
-    long H(Dictionary&lt;Complex, char&gt; map, Complex[] robots) {
-        return robots.Max(robot =&gt; SolveRobot(map, robot));
+    Dictionary&lt;Complex, long&gt;[] AreaDistances(Dictionary&lt;Complex, char&gt; map) {
+        return GetAll(map, &#039;S&#039;).Select(pos =&gt; Dist(map, pos)).ToArray();
     }
 
-    static Complex[] dirs = [1, -1, Complex.ImaginaryOne, -Complex.ImaginaryOne];
+    // finds all occurrences of ch in map, and returns them in horizontally ascending order
+    Complex[] GetAll(Dictionary&lt;Complex, char&gt; map, char ch) =&gt;
+        map.Keys.Where(k =&gt; map[k] == ch).OrderBy(p =&gt; p.Real).ToArray();
 
-    long SolveRobot(Dictionary&lt;Complex, char&gt; map, Complex robot) {
+    // precomputes a distance function from &#039;start&#039; to every other accessible positions in map
+    Dictionary&lt;Complex, long&gt; Dist(Dictionary&lt;Complex, char&gt; map, Complex start) {
+        // standard breadth first distance finder
         var q = new Queue&lt;(Complex, int)&gt;();
         var seen = new HashSet&lt;Complex&gt;();
-
-        q.Enqueue((robot, 0));
+        var res = new Dictionary&lt;Complex, long&gt;();
+        q.Enqueue((start, 0));
         while (q.Any()) {
             var (pos, dist) = q.Dequeue();
             if (seen.Contains(pos)) {
                 continue;
             }
             seen.Add(pos);
-
-            if (map[pos] == &#039;S&#039;) {
-                return dist;
-            }
+            res[pos] = dist;
 
             foreach (var dir in dirs) {
                 if (map.GetValueOrDefault(pos + dir, &#039;#&#039;) != &#039;#&#039;) {
-                    q.Enqueue((pos + dir, dist + 1));
+                    if (!seen.Contains(pos + dir)) {
+                        q.Enqueue((pos + dir, dist + 1));
+                    }
                 }
             }
         }
-        throw new Exception();
+        return res;
     }
-
     Dictionary&lt;Complex, char&gt; Parse(string input) {
         var lines = input.Split(&#039;\n&#039;);
         var crow = lines.Length;
