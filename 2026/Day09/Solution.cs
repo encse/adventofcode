@@ -1,14 +1,11 @@
 namespace AdventOfCode.Y2026.Day09;
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Linq;
 using System.Numerics;
-using AdventOfCode.Y2023.Day23;
-
-// THIS DOESNT WORK YET!
 
 [ProblemName("Peaceful Parlor")]
 class Solution : Solver {
@@ -24,6 +21,142 @@ class Solution : Solver {
     static Complex[] dirs = { DirDown, DirUp, DirLeft, DirRight };
 
     public object PartOne(string input) {
+        var m = Fill(Parse(input));
+        return ComputeResult(m);
+    }
+    public object PartTwo(string input) {
+        var map = Parse(input);
+        Fill(map);
+
+        var nodes = Nodes(map).ToList();
+
+        foreach (var solution in Solve(nodes.ToHashSet(), map)) {
+            return ComputeResult(solution);
+        }
+        throw new Exception();
+    }
+
+    IEnumerable<Dictionary<Complex, Tile>> Solve(HashSet<Node> nodes, Dictionary<Complex, Tile> map) {
+        if (nodes.Count == 0) {
+            yield return map.ToDictionary();
+            yield break;
+        }
+
+        var node = nodes.First();
+        try {
+            nodes.Remove(node);
+
+            var nodeSolutions = SolveNode(map, node.area, new HashSet<Complex>()).ToList();
+            foreach (var solution in nodeSolutions) {
+                foreach (var res in Solve(nodes, solution)) {
+                    yield return res;
+                }
+            }
+        } finally {
+            nodes.Add(node);
+        }
+    }
+
+    IEnumerable<Dictionary<Complex, Tile>> SolveNode(Dictionary<Complex, Tile> map, HashSet<Complex> area, HashSet<Complex> added) {
+        if (area.Count == 0) {
+            yield return map.ToDictionary();
+            yield break;
+        }
+
+        var pos = area.First();
+        area.Remove(pos);
+        added.Add(pos);
+        try {
+            var tiles = PossibleTiles(map, pos).ToList();
+            if (tiles.Count == 0) {
+                yield break;
+            }
+            foreach (var tile in tiles) {
+                var orginal = map[pos];
+                if (orginal != Tile.Damaged) {
+                    throw new Exception();
+                }
+
+                try {
+                    map[pos] = tile;
+                    foreach (var res in SolveNode(map, area, added)) {
+                        yield return res;
+                    }
+                } finally {
+                    map[pos] = orginal;
+                }
+            }
+        } finally {
+            area.Add(pos);
+            added.Remove(pos);
+        }
+    }
+
+    IEnumerable<Tile> PossibleTiles(Dictionary<Complex, Tile> map, Complex pos) {
+        if (map[pos] != Tile.Damaged) {
+            yield return map[pos];
+            yield break;
+        }
+
+        if (map[pos] != Tile.Damaged) {
+            Console.WriteLine(map[pos]);
+            throw new Exception();
+        }
+
+        var q = map[pos];
+        foreach (var t in "7LJF-|".Select(TileFromChar)) {
+
+            if (map[pos] != Tile.Damaged) {
+                Console.WriteLine(map[pos] + " " + q);
+                throw new Exception();
+            }
+
+            if (Match(map, pos, t)) {
+                if (map[pos] != Tile.Damaged) {
+                    Console.WriteLine(map[pos] + " " + q);
+                    throw new Exception();
+                }
+
+                yield return t;
+            }
+        }
+    }
+
+    bool Match(Dictionary<Complex, Tile> map, Complex pos, Tile t) {
+
+        if (map[pos] != Tile.Damaged) {
+            throw new Exception();
+        }
+
+        var o = map[pos];
+        try {
+            map[pos] = t;
+            var tileExits = Exits(map[pos]);
+            // fit check
+            foreach (var dir in dirs) {
+                var neighbour = map.GetValueOrDefault(pos + dir, Tile.Obstruction);
+                if (neighbour == Tile.Damaged) {
+                    continue;
+                }
+
+                if (Exits(neighbour).Contains(-dir) != tileExits.Contains(dir)) {
+                    return false;
+                }
+            }
+
+
+            if (!map.Values.Any(x => x == Tile.Damaged)) {
+                return true;
+            }
+            return !HasLoop(map, pos);
+        } finally {
+            map[pos] = o;
+        }
+    }
+
+    IEnumerable<Complex> Exits(Tile t) => dirs.Where(dir => HasExit(t, dir));
+
+    Dictionary<Complex, Tile> Parse(string input) {
         var lines = input.Split('\n');
         var crow = lines.Length;
         var ccol = lines[0].Length;
@@ -33,9 +166,28 @@ class Solution : Solver {
                 map[irow * drow + icol * dcol] = TileFromChar(lines[irow][icol]);
             }
         }
+        return map;
+    }
 
-        Console.WriteLine(PositionFactor(0));
-        Console.WriteLine(PositionFactor(25 * drow + 2 * dcol));
+    long ComputeResult(Dictionary<Complex, Tile> map) {
+        var crow = map.Max(x => x.Key.Imaginary) + 1;
+        var ccol = map.Max(x => x.Key.Real) + 1;
+
+        var res = 0L;
+        for (var irow = 0; irow < crow; irow++) {
+            for (var icol = 0; icol < ccol; icol++) {
+                var pos = irow * drow + icol * dcol;
+                var t = map[pos];
+                if (RegularTile(t)) {
+                    res += Cost(t) * PositionFactor(pos);
+                }
+            }
+        }
+        return res;
+    }
+    Dictionary<Complex, Tile> Fill(Dictionary<Complex, Tile> map) {
+        var crow = map.Max(x => x.Key.Imaginary) + 1;
+        var ccol = map.Max(x => x.Key.Real) + 1;
 
         var found = true;
         while (found) {
@@ -72,40 +224,33 @@ class Solution : Solver {
             }
         }
 
-        var res = 0L;
-
-        for (var irow = 0; irow < crow; irow++) {
-            for (var icol = 0; icol < ccol; icol++) {
-                var pos = irow * drow + icol * dcol;
-                var t = map[pos];
-                if (RegularTile(t)) {
-                    res += Cost(t) * PositionFactor(pos);
-                }
-            }
-        }
-        var g = BuildGraph(map);
-
-        foreach (var n in g.Keys.OrderBy(n => n.area.Count)) {
-            Console.WriteLine(n.area.Count + " " + g[n].Count);
-        }
-        var loop = new List<Edge>();
-        Euler(g, g.Keys.First(), loop);
-        if (g.Any()) {
-            throw new Exception();
-        }
-        return res;
+        return map;
+    }
+    record Highlight(IEnumerable<Complex> points, ConsoleColor color);
+    void Tsto(Dictionary<Complex, Tile> map, params Highlight[] highlights) {
+        Tsto(ToCharMap(map), highlights);
     }
 
-    void Tsto(Dictionary<Complex, Tile> map) {
-        Tsto(ToCharMap(map));
-    }
-
-    void Tsto(Dictionary<Complex, char> map) {
+    void Tsto(Dictionary<Complex, char> map, params Highlight[] highlights) {
         var crow = map.Max(x => x.Key.Imaginary) + 1;
         var ccol = map.Max(x => x.Key.Real) + 1;
         for (var irow = 0; irow < crow; irow++) {
             for (var icol = 0; icol < ccol; icol++) {
-                Console.Write(map[irow * drow + icol * dcol]);
+                var c = ConsoleColor.Gray;
+                foreach (var h in highlights) {
+                    if (h.points.Contains(irow * drow + icol * dcol)) {
+                        c = h.color;
+                    }
+                }
+
+                var ch = map[irow * drow + icol * dcol];
+                if (ch == 'F') ch = '╭';
+                if (ch == 'L') ch = '╰';
+                if (ch == 'J') ch = '╯';
+                if (ch == '7') ch = '╮';
+                if (ch == '|') ch = '│';
+                if (ch == '-') ch = '─';
+                Terminal.Write(c, ch.ToString());
             }
             Console.WriteLine();
         }
@@ -114,10 +259,6 @@ class Solution : Solver {
 
     Dictionary<Complex, char> ToCharMap(Dictionary<Complex, Tile> map) {
         return map.Select(kvp => (kvp.Key, CharFromTile(kvp.Value))).ToDictionary();
-    }
-
-    public object PartTwo(string input) {
-        return 0;
     }
 
     bool RegularTile(Tile t) {
@@ -131,6 +272,12 @@ class Solution : Solver {
         if (dir == DirLeft) return Tile.Left;
         if (dir == DirRight) return Tile.Right;
         throw new Exception();
+    }
+    bool HasExit(Complex pos, Complex dir, Dictionary<Complex, Tile> map) {
+        if (!map.ContainsKey(pos)) {
+            return false;
+        }
+        return HasExit(map[pos], dir);
     }
     bool HasExit(Tile t, Complex dir) {
         if (t == Tile.Damaged) {
@@ -174,87 +321,58 @@ class Solution : Solver {
     }
 
 
-    record Track(HashSet<Complex> endpoints);
+    record Track(HashSet<Complex> points);
     record Node(int id, HashSet<Complex> area);
-    record Edge(Node nodeA, Node nodeB, Track track) {
-        public Node Other(Node node) {
-            if (node == nodeA) return nodeB;
-            if (node == nodeB) return nodeA;
-            throw new Exception();
-        }
-    }
 
-    bool TrackConnectsToNode(Track track, Node node, Dictionary<Complex, Tile> map, Dictionary<(Track, Node), bool> cache) {
 
-        var key = (track, node);
-        if (cache.ContainsKey(key)) {
-            return cache[key];
-        }
+    bool HasLoop(Dictionary<Complex, Tile> map, Complex startPos) {
 
-        foreach (var endpoint in track.endpoints) {
-            foreach (var dir in dirs) {
-                if (HasExit(map[endpoint], dir) && node.area.Contains(endpoint + dir)) {
-                    cache[key] = true;
+        foreach (var startDir in Exits(map[startPos])) {
+            var dir = startDir;
+            var pos = startPos;
+            while (true) {
+                pos = pos + dir;
+                if (pos == startPos) {
                     return true;
                 }
+                var tile = map.GetValueOrDefault(pos, Tile.Obstruction);
+
+                if (!RegularTile(tile)) {
+                    return false;
+                }
+
+                if (!HasExit(tile, -dir)) {
+                    throw new Exception("Disconnected tiles");
+                }
+
+                dir = Exits(map[pos]).Single(d => d != -dir);
             }
         }
-        cache[key] = false;
         return false;
     }
 
-    Dictionary<Node, List<Edge>> BuildGraph(Dictionary<Complex, Tile> map) {
-        Tsto(map);
-        var tracks = Tracks(map).ToHashSet();
-        var nodes = Nodes(map).ToList();
+    // Track GetTrack(Dictionary<Complex, Tile> map, Complex pos) {
+    //     if (!RegularTile(map[pos])) {
+    //         throw new Exception();
+    //     }
 
-        var cache = new Dictionary<(Track, Node), bool>();
+    //     var exits = Exits(map[pos]);
+    //     var res = new List<Complex>();
+    //     res.Add(pos);
+    //     res.AddRange(Follow(map, pos, exits.First()));
+    //     res.AddRange(Follow(map, pos, exits.Last()));
+    //     return new Track(res.ToHashSet());
+    // }
 
-        var res = new Dictionary<Node, List<Edge>>();
-        void add(Node n, Edge e) {
-            if (!res.ContainsKey(n)) {
-                res[n] = new List<Edge>();
-            }
-            res[n].Add(e);
-        }
-
-        foreach (var nodeA in nodes) {
-            foreach (var nodeB in nodes) {
-                foreach (var t in tracks) {
-                    if (
-                        TrackConnectsToNode(t, nodeA, map, cache) &&
-                        TrackConnectsToNode(t, nodeB, map, cache)
-                    ) {
-                        var e = new Edge(nodeA, nodeB, t);
-                        add(nodeA, e);
-                        add(nodeB, e);
-                    }
-                }
-            }
-        }
-        return res;
-    }
-
-    record Loop(List<Edge> edges);
-
-    void Euler(Dictionary<Node, List<Edge>> g, Node v, List<Edge> loop) {
-        while (g.ContainsKey(v) && g[v].Any()) {
-            var edge = g[v].First();
-            var u = edge.Other(v);
-
-            g[v].Remove(edge);
-            g[u].Remove(edge);
-            if (!g[u].Any()) {
-                g.Remove(u);
-            }
-            if (g.ContainsKey(v) && !g[v].Any()) {
-                g.Remove(v);
-            }
-
-            Euler(g, u, loop);
-            loop.Add(edge);
-        }
-    }
+    // List<Complex> Follow(Dictionary<Complex, Tile> map, Complex pos, Complex dir) {
+    //     var res = new List<Complex>();
+    //     do {
+    //         pos = pos + dir;
+    //         res.Add(pos);
+    //         dir = Exits(map[pos]).Single(d => d != -dir);
+    //     } while (RegularTile(map.GetValueOrDefault(pos, Tile.Obstruction)));
+    //     return res;
+    // }
 
     IEnumerable<Node> Nodes(Dictionary<Complex, Tile> map) {
         var nodes = new HashSet<Node>();
@@ -283,68 +401,6 @@ class Solution : Solver {
         }
         return nodes;
     }
-    IEnumerable<Track> Tracks(Dictionary<Complex, Tile> map) {
-        var charmap = ToCharMap(map);
-
-        var tracks = new List<Track>();
-        var positions = map.Where(kvp => RegularTile(kvp.Value)).Select(kvp => kvp.Key).ToHashSet();
-        var tch = 'A';
-        while (positions.Any()) {
-            HashSet<Complex> trace = new HashSet<Complex>();
-
-            var pt0 = positions.First();
-
-            for (var i = 0; i < 4; i++) {
-                var pt = pt0;
-                while (RegularTile(map[pt])) {
-                    trace.Add(pt);
-                    var found = false;
-                    foreach (var dirT in dirs) {
-                        if (HasExit(map[pt], dirT) && !trace.Contains(pt + dirT) && RegularTile(map[pt + dirT])) {
-                            pt = pt + dirT;
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found) {
-                        break;
-                    }
-                }
-            }
-
-            foreach (var pt in trace) {
-                if (!trace.Contains(pt)) {
-                    throw new Exception("HashSet lookup failed");
-                }
-            }
-
-            foreach (var pt in trace) {
-                positions.Remove(pt);
-                charmap[pt] = tch;
-            }
-
-            foreach (var pt in trace) {
-                Console.WriteLine(pt);
-            }
-            var endpoints = trace.Where(pos =>
-                 dirs.Count(dir => trace.Contains(pos + dir) && HasExit(map[pos + dir], -dir)) != 2
-            ).ToList();
-
-            if (!((trace.Count == 1 && endpoints.Count == 1) || endpoints.Count() == 2)) {
-                throw new Exception();
-            }
-
-            if (endpoints.Any(ep => tracks.Any(t => t.endpoints.Contains(ep)))) {
-                throw new Exception();
-            }
-
-            tracks.Add(new Track(endpoints.ToHashSet()));
-            tch++;
-        }
 
 
-        // Tsto(map);
-        // Tsto(charmap);
-        return tracks;
-    }
 }

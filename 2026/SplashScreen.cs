@@ -8,8 +8,8 @@ class SplashScreenImpl : SplashScreen {
 
         var color = Console.ForegroundColor;
         Write(0xcc00, false, "           ▄█▄ ▄▄█ ▄ ▄ ▄▄▄ ▄▄ ▄█▄  ▄▄▄ ▄█  ▄▄ ▄▄▄ ▄▄█ ▄▄▄\n           █▄█ █ █ █ █ █▄█ █ █ █   █ █ █▄ ");
-            Write(0xcc00, false, " █  █ █ █ █ █▄█\n           █ █ █▄█ ▀▄▀ █▄▄ █ █ █▄  █▄█ █   █▄ █▄█ █▄█ █▄▄  λy.2026\n            \n    ");
-            Write(0xcc00, false, "         ");
+            Write(0xcc00, false, " █  █ █ █ █ █▄█\n           █ █ █▄█ ▀▄▀ █▄▄ █ █ █▄  █▄█ █   █▄ █▄█ █▄█ █▄▄  sub y{2026}\n            \n");
+            Write(0xcc00, false, "             ");
             Write(0xccccff, false, "-    ");
             Write(0xff0000, false, "_");
             Write(0xaaaaaa, false, "||    ");
@@ -120,8 +120,7 @@ class SplashScreenImpl : SplashScreen {
             Write(0xaaaacc, false, "H  ");
             Write(0x5555bb, false, ".''''''...'  ''   ");
             Write(0xcccccc, false, "10 ");
-            Write(0xffff66, false, "*");
-            Write(0x666666, false, "*\n           ");
+            Write(0xffff66, false, "**\n           ");
             Write(0xccccff, false, "-  ");
             Write(0xffffff, false, "____      ");
             Write(0xccccff, false, "-       ");
