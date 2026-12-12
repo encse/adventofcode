@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#ffffff">
+    <link href='https://fonts.googleapis.com/css?family=Noto Sans' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/a11y-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+    <title>Advent of Code 2026/12 'Unfathomable Workshop'' in C# by encse</title>
+
+    <head>
+        <meta property="og:title" content="Advent of Code 2026/12 'Unfathomable Workshop' in C# by encse">
+        <meta property="og:description" content="C# solution to the 'Unfathomable Workshop' Advent of Code problem.">
+        <meta property="og:image" content="https://aoc.csokavar.hu/2026/12//illustration.jpg">
+        <meta property="og:url" content="https://aoc.csokavar.hu/2026/12/">
+        <meta property="og:type" content="website">
+      </head>
+
+
+    <style>
+        html {
+            --theme-background-color: #2b2b2b;
+            --theme-background-color2: #0d1117;
+        }
+
+        * {
+            box-sizing: border-box;
+            /* text is too big without these in my iphone */
+            -moz-text-size-adjust: none;
+            -webkit-text-size-adjust: none;
+            text-size-adjust: none;
+        }
+
+        @media (min-width:2000px) {
+            html {
+                font-size: 1.9em;
+            }
+        }
+
+        a {
+            color: inherit;
+        }
+
+        body {
+            background: var(--theme-background-color);
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans', 'Arial', sans-serif;
+            color: white;
+        }
+
+        .main {
+            width: 100ch;
+            display: flex;
+            flex-direction: column;
+            padding: 1em;
+            margin: 4em auto;
+        }
+
+
+        .header-container {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap-reverse;
+            justify-content: center;
+            gap: 1em;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header-image {
+            display: flex;
+            min-width: 400px;
+            position: relative;
+            position: absolute;
+            z-index: -1;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .header-image img {
+            object-fit: cover;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            text-shadow: 0 0 1px rgba(0, 0, 0, 0.7); 
+            padding: 10em;
+            background-image: radial-gradient(rgba(194, 194, 194, 0.03), rgba(195, 195, 195, 0.05));
+        }
+
+        .header-title h2 {
+            font-size: 400%;
+            margin: 0;
+        }
+
+        .header-title p {
+            font-size: 150%;
+        }
+
+        #dropdown-label {
+            text-align: center;
+            margin: 1em;
+        }
+
+        .dropdown-toggle {
+            display: none; /* Hide the checkbox */
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            z-index: 1;
+            list-style: none;
+            background-color: #0d1117;
+        }
+
+        .dropdown-content {
+            flex-direction: column;
+
+        }
+
+        .dropdown-content a {
+            margin: 0.5em 1em;
+        }
+
+        #dropdown-toggle:checked  ~ .dropdown-content {
+            display: flex; 
+        }
+
+        #top-nav,
+        #bottom {
+            background: var(--theme-background-color2);
+            padding: 1em;
+        }
+
+        #year-picker select {
+            border: none;
+            background: inherit;
+            font-size: inherit;
+            color: inherit;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        #top-nav a,
+        .header-container a {
+            text-decoration: none;
+        }
+
+        #top-nav .current {
+            color: var(--theme-background-color2);
+            background: white;
+        }
+
+        #bottom {
+            background: var(--theme-background-color2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2em;
+            justify-content: center;
+        }
+
+        #top-nav {
+            display: flex;
+        }
+
+        #top-nav select {
+            margin-left: 1em;
+            margin-right: 1em;
+        }
+
+        #day-picker {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        #day-picker a {
+            margin: 1em;
+        }
+
+        #code-container {
+            overflow: auto;
+            scroll-behavior: smooth;
+        }
+
+        .hljs {
+            background: var(--theme-background-color2);
+        }
+
+        .hljs-ln-numbers {
+            padding-right: 1em !important;
+            text-align: right;
+        }
+
+        .content {
+            line-height: 1.5;
+            margin-top: 2em;
+            /* hyphens: auto; */
+        }
+
+        .content img {
+            width: 70%;
+        }
+
+
+        @media (max-width: 1024px) {
+            .main {
+                width: inherit;
+            }
+
+            .content {
+                width: 100%;
+            }
+
+            .header-title h2 {
+                font-size: 300%;
+            }
+        }
+
+        @media (orientation: landscape) {
+            main {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body lang="en-US">
+    <div id="top-nav">
+        <div id="year-picker"><nav class="dropdown">
+            <input type="checkbox" id="dropdown-toggle" class="dropdown-toggle">
+            <span class="current"><label id="dropdown-label" for="dropdown-toggle">2026</label></span>
+            <div class="dropdown-content"><a href="/2015/25/">2015</a><a href="/2016/25/">2016</a><a href="/2017/25/">2017</a><a href="/2018/25/">2018</a><a href="/2019/25/">2019</a><a href="/2020/25/">2020</a><a href="/2021/25/">2021</a><a href="/2022/25/">2022</a><a href="/2023/25/">2023</a><a href="/2024/25/">2024</a><a href="/2025/12/">2025</a><a href="/2026/12/">2026</a></div>
+        </nav>
+     </div>
+        <div id="day-picker"><span><a href="/2026/1">01</a></span><span><a href="/2026/2">02</a></span><span><a href="/2026/3">03</a></span><span><a href="/2026/4">04</a></span><span><a href="/2026/5">05</a></span><span><a href="/2026/6">06</a></span><span><a href="/2026/7">07</a></span><span><a href="/2026/8">08</a></span><span><a href="/2026/9">09</a></span><span><a href="/2026/10">10</a></span><span><a href="/2026/11">11</a></span><span class="current"><a href="/2026/12">12</a></span></div>
+    </div>
+    <div class="main">
+        <div class="header-container">
+            <div class="header-image">
+                <img id="cover" width="100%" src="illustration.jpg" />
+            </div>
+
+            <div class="header-title">
+                <p class="text">Advent of Code</p>
+                <h2 id="problem-id">2026/12</h2>
+                <h2 id="problem-name">Unfathomable Workshop</h2>
+                <p class="text">in C#</p>
+                <p class="text"></p>
+                <p class="text"><em>by <a style="text-decoration: underline"
+                            href="https://github.com/sponsors/encse">encse</a></em></p>
+            </div>
+
+        </div>
+
+        <div class="content">
+            <div id="notes"><p>At long last, the very long train rolls into the station outside Santa&#39;s workshop. The only thing left to do is to bring all the supplies you&#39;ve collected inside. One of the workshop Elves asks if you could please just bring everything to the receiving department in the back of the workshop so that it can be sorted.</p>
+<p>Before you can grab anything from the train, another Elf hands you a schematic of the workshop (your puzzle input). The fact that it&#39;s a schematic and not a map is already cause for concern; apparently, you can&#39;t actually run an operation of this scale in a normal workshop, and so some recent discoveries in <a href="/2019/day/20">space-warping technology</a> have been implemented.</p>
+<p><em>Visit the website for the full story and <a href="https://adventofcode.com/2026/day/12">full puzzle</a> description.</em></p>
+</div>
+            <div id="code-container"><pre class="hljs language-csharp"><code>namespace AdventOfCode.Y2026.Day12;
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Numerics;
+
+[ProblemName(&quot;Unfathomable Workshop&quot;)]
+class Solution : Solver {
+
+    public object PartOne(string input) {
+        var rooms = Parse(input);
+        return Solve(rooms[&#039;T&#039;], left, right, 9, rooms, new Cache());
+    }
+
+    enum Dir { Up, Down, Left, Right }
+    Complex DirToComplex(Dir dir) {
+        return dir switch {
+            Dir.Up =&gt; -Complex.ImaginaryOne,
+            Dir.Down =&gt; Complex.ImaginaryOne,
+            Dir.Left =&gt; -1,
+            Dir.Right =&gt; 1,
+            _ =&gt; throw new Exception(),
+        };
+    }
+    static Pos top = new Pos(Dir.Up, new Complex(9, 0));
+    static Pos bottom = new Pos(Dir.Down, new Complex(9, 18));
+    static Pos left = new Pos(Dir.Left, new Complex(0, 9));
+    static Pos right = new Pos(Dir.Right, new Complex(18, 9));
+
+    record Pos(Dir side, Complex coord);
+
+    class Rooms : Dictionary&lt;char, Room&gt;;
+    class Cache : ConcurrentDictionary&lt;(Room, Pos, Pos, int), long&gt;;
+
+    long Solve(Room room, Pos from, Pos to, int level, Rooms rooms, Cache cache) {
+        return cache.GetOrAdd((room, from, to, level), (_) =&gt; {
+            HashSet&lt;Pos&gt; seen = new HashSet&lt;Pos&gt;();
+
+            var q = new PriorityQueue&lt;Pos, long&gt;();
+            q.Enqueue(from, 0);
+
+            while (q.TryDequeue(out var pos, out var dist)) {
+                if (seen.Contains(pos)) {
+                    continue;
+                }
+                if (pos == to) {
+                    return dist;
+                }
+                seen.Add(pos);
+
+                foreach (var dir in new Dir[] { Dir.Up, Dir.Down, Dir.Left, Dir.Right }) {
+                    Pos newPos;
+                    if (pos.side == dir) {
+                        var newSide = dir switch {
+                            Dir.Up =&gt; Dir.Down,
+                            Dir.Down =&gt; Dir.Up,
+                            Dir.Left =&gt; Dir.Right,
+                            Dir.Right =&gt; Dir.Left,
+                            _ =&gt; throw new Exception()
+                        };
+
+                        var newCoord = pos.coord + DirToComplex(dir);
+                        newPos = new Pos(newSide, newCoord);
+                    } else {
+                        newPos = new Pos(dir, pos.coord);
+                    }
+
+                    var irow = (int)newPos.coord.Imaginary;
+                    var icol = (int)newPos.coord.Real;
+
+                    if (
+                        irow &lt; 0 ||
+                        irow &gt;= room.template[0].Length ||
+                        icol &lt; 0 ||
+                        icol &gt;= room.template.Length
+                    ) {
+                        continue;
+                    }
+
+                    long cost;
+
+                    if (level == 0) {
+                        if (room.maze[irow][icol] == &#039;#&#039;) {
+                            cost = inf;
+                        } else if (newPos.coord != pos.coord) {
+                            cost = 1;
+                        } else {
+                            cost = 0;
+                        }
+                    } else {
+                        if (newPos.coord == pos.coord) {
+                            var newRoom = rooms[room.template[irow][icol]];
+                            var newFrom = pos.side switch {
+                                Dir.Up =&gt; top,
+                                Dir.Down =&gt; bottom,
+                                Dir.Left =&gt; left,
+                                Dir.Right =&gt; right,
+                                _ =&gt; throw new Exception()
+                            };
+
+                            var newTo = dir switch {
+                                Dir.Up =&gt; top,
+                                Dir.Down =&gt; bottom,
+                                Dir.Left =&gt; left,
+                                Dir.Right =&gt; right,
+                                _ =&gt; throw new Exception()
+                            };
+
+                            cost = Solve(newRoom, newFrom, newTo, level - 1, rooms, cache);
+                        } else {
+                            cost = 1;
+                        }
+                    }
+
+                    if (cost != inf) {
+                        q.Enqueue(newPos, dist + cost);
+                    }
+                }
+            }
+            return inf;
+        });
+    }
+
+    const long inf = long.MaxValue;
+    record Room(char name, string[] template, string[] maze);
+
+    Rooms Parse(string input) {
+        var blocks = input.Split(&quot;\n\n\n&quot;).ToArray();
+        var res = new Rooms();
+        foreach (var block in blocks) {
+            var part = block.Split(&quot;\n\n&quot;);
+            var name = part[0].Split(&quot;\&quot;&quot;)[1][0];
+            var template = part[1].Split(&quot;\n&quot;);
+            var maze = part[2].Split(&quot;\n&quot;);
+            res.Add(name, new Room(name, template, maze));
+        }
+        return res;
+    }
+}
+
+</code></pre></div>
+            <div id="code-location"> <p>Please ☆ my <a href="https://github.com/encse/adventofcode/">repo</a> if you like it!</p></div>
+        </div>
+
+    </div>
+    <div id="bottom">
+        <span>© <span id="currentYear">2026</span> | 
+        <a href="https://adventofcode.com">Advent of Code</a> is a registered trademark in the US | 
+        Images provided by <a href="https://chatgpt.com/">ChatGPT (2026+)</a>, in previous years
+         <a href="https://gemini.google.com/app">Nano Banana</a> and <a href="https://www.bing.com/images/create">Bing</a></span>
+    </div>
+ 
+    <script>
+        // This will automatically apply highlight.js to all <pre><code> blocks
+        document.addEventListener('DOMContentLoaded', function () {
+
+        let yearPicker = document.querySelector('#year-picker select')
+        if (yearPicker) {
+            yearPicker.addEventListener('change', function () {
+                window.location = this.value;
+            });
+        }
+
+          // Automatically highlight all <code> blocks inside <pre>
+          hljs.highlightAll();
+        });
+    </script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P8Y1BWSSF3"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-P8Y1BWSSF3');
+    </script>
+</body>
+
+</html>
