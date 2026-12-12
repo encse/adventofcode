@@ -8,8 +8,8 @@ class SplashScreenImpl : SplashScreen {
 
         var color = Console.ForegroundColor;
         Write(0xcc00, false, "           ▄█▄ ▄▄█ ▄ ▄ ▄▄▄ ▄▄ ▄█▄  ▄▄▄ ▄█  ▄▄ ▄▄▄ ▄▄█ ▄▄▄\n           █▄█ █ █ █ █ █▄█ █ █ █   █ █ █▄ ");
-            Write(0xcc00, false, " █  █ █ █ █ █▄█\n           █ █ █▄█ ▀▄▀ █▄▄ █ █ █▄  █▄█ █   █▄ █▄█ █▄█ █▄▄  sub y{2026}\n            \n");
-            Write(0xcc00, false, "             ");
+            Write(0xcc00, false, " █  █ █ █ █ █▄█\n           █ █ █▄█ ▀▄▀ █▄▄ █ █ █▄  █▄█ █   █▄ █▄█ █▄█ █▄▄  $year = 2026\n            ");
+            Write(0xcc00, false, "\n             ");
             Write(0xccccff, false, "-    ");
             Write(0xff0000, false, "_");
             Write(0xaaaaaa, false, "||    ");
@@ -47,7 +47,9 @@ class SplashScreenImpl : SplashScreen {
             Write(0xff0000, false, "/__\\");
             Write(0xaaaacc, false, "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIII/");
             Write(0x9900, false, "##  ");
-            Write(0x666666, false, "12\n           ");
+            Write(0xcccccc, false, "12 ");
+            Write(0xffff66, false, "*");
+            Write(0x666666, false, "*\n           ");
             Write(0xaaaaaa, false, "||");
             Write(0x9900, false, "_     ");
             Write(0xffff66, true, "*  ");
@@ -61,8 +63,8 @@ class SplashScreenImpl : SplashScreen {
             Write(0xff0000, false, "____ ");
             Write(0x9900, false, "###");
             Write(0xaaaacc, false, "H");
-            Write(0x9900, false, "##       \n           /__\\");
-            Write(0x666666, false, " H  ");
+            Write(0x9900, false, "##       \n           /__\\ ");
+            Write(0xaaaacc, false, "H  ");
             Write(0xff0000, false, "|         ");
             Write(0xccccff, false, "-    -  ");
             Write(0x9900, false, "//////");
@@ -78,8 +80,8 @@ class SplashScreenImpl : SplashScreen {
             Write(0xffff66, false, "**\n           ");
             Write(0x9900, false, "|_");
             Write(0x9b715b, false, "n");
-            Write(0x9900, false, "|");
-            Write(0x666666, false, " H   ");
+            Write(0x9900, false, "| ");
+            Write(0xaaaacc, false, "H   ");
             Write(0x9900, false, "/\\    ");
             Write(0xcccccc, false, "________  ");
             Write(0x9900, false, "////");
@@ -91,8 +93,8 @@ class SplashScreenImpl : SplashScreen {
             Write(0xff0000, false, "_| ");
             Write(0x9900, false, "#@");
             Write(0xaaaacc, false, "H");
-            Write(0x9900, false, "@#       \n           ");
-            Write(0x666666, false, "     H  ");
+            Write(0x9900, false, "@#       \n                ");
+            Write(0xaaaacc, false, "H  ");
             Write(0x9900, false, "/__\\  ");
             Write(0xcccccc, false, "|        |  ");
             Write(0xccccff, false, "-       ");
@@ -100,8 +102,9 @@ class SplashScreenImpl : SplashScreen {
             Write(0xaaaacc, false, "H");
             Write(0x9900, false, "##  ");
             Write(0xcccccc, false, "11 ");
-            Write(0xffff66, false, "**\n           ");
-            Write(0x666666, false, " -   H  ");
+            Write(0xffff66, false, "**\n            ");
+            Write(0xccccff, false, "-   ");
+            Write(0xaaaacc, false, "H  ");
             Write(0x9900, false, "|__|  ");
             Write(0xcccccc, false, "|");
             Write(0xaaaaaa, false, "_");
@@ -112,17 +115,16 @@ class SplashScreenImpl : SplashScreen {
             Write(0xcccccc, false, "[]|    ");
             Write(0xccccff, false, "- ");
             Write(0xaaaacc, false, "\\IIIIIIIIIIIIIII\\");
-            Write(0x9900, false, "##       \n           ");
-            Write(0x666666, false, "     H                  ");
+            Write(0x9900, false, "##       \n                ");
+            Write(0xaaaacc, false, "H                  ");
             Write(0xccccff, false, "- ");
             Write(0x9900, false, "[]  ");
             Write(0xaaaacc, false, "H  ");
             Write(0x9900, false, "#######@###@###@  ");
             Write(0xcccccc, false, " 3 ");
             Write(0xffff66, false, "**\n              ");
-            Write(0xccccff, false, "-");
-            Write(0x666666, false, " /III");
-            Write(0xaaaacc, false, "IIIIIIIIIIII/ ");
+            Write(0xccccff, false, "- ");
+            Write(0xaaaacc, false, "/IIIIIIIIIIIIIII/ ");
             Write(0xccccff, false, "- ");
             Write(0xff0000, false, "[]");
             Write(0x9900, false, "[] ");
